@@ -48,23 +48,60 @@ def inject_css() -> None:
             background-color: {PALETTE['latar']};
         }}
 
+        /* Top alignment for main content & sidebar */
+        [data-testid="stMainBlockContainer"],
+        .block-container {{
+            padding-top: 1.5rem !important;
+        }}
+        [data-testid="stMainBlockContainer"] h1,
+        .block-container h1 {{
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }}
+
         /* Sidebar lumut tua */
         [data-testid="stSidebar"] {{
             background-color: {PALETTE['lumut_tua']};
             border-right: 1px solid #3A4A1B;
         }}
+        [data-testid="stSidebarHeader"] {{
+            height: auto !important;
+            min-height: 0 !important;
+            padding-top: 0.75rem !important;
+            padding-bottom: 0 !important;
+            margin-bottom: 0 !important;
+        }}
+        [data-testid="stSidebarUserContent"] {{
+            padding-top: 0.25rem !important;
+        }}
+        [data-testid="stSidebar"] h2 {{
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }}
         [data-testid="stSidebar"] * {{
             color: {PALETTE['latar']} !important;
         }}
-        [data-testid="stSidebar"] .stButton button {{
-            width: 100%;
+        [data-testid="stSidebar"] .stButton button,
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-secondary"],
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"] {{
+            width: 100% !important;
+            display: flex !important;
             justify-content: flex-start !important;
+            align-items: center !important;
             text-align: left !important;
             padding: 0.55rem 0.85rem !important;
             border-radius: 8px !important;
             border: 1px solid transparent !important;
             box-shadow: none !important;
             transition: background-color 0.15s ease, color 0.15s ease;
+        }}
+        [data-testid="stSidebar"] .stButton button > div,
+        [data-testid="stSidebar"] .stButton button [data-testid="stMarkdownContainer"],
+        [data-testid="stSidebar"] .stButton button p {{
+            width: 100% !important;
+            text-align: left !important;
+            justify-content: flex-start !important;
+            margin: 0 !important;
         }}
         [data-testid="stSidebar"] .stButton button[kind="secondary"],
         [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-secondary"] {{
