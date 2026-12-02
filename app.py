@@ -198,13 +198,14 @@ def inject_css() -> None:
             margin-bottom: 0.5rem;
         }}
 
-        /* Custom month tick bar above range slider */
+        /* Clickable month range selector in main area */
         .tl-month-header {{
             display: flex;
-            justify-content: space-between;
+            flex-wrap: wrap;
             align-items: center;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
+            gap: 0.6rem;
+            margin-bottom: 0.45rem;
+            font-size: 0.92rem;
             font-weight: 600;
             color: {PALETTE['teks']};
         }}
@@ -216,47 +217,45 @@ def inject_css() -> None:
             padding: 0.18rem 0.65rem;
             border-radius: 999px;
         }}
-        .tl-month-ticks {{
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            width: 100%;
-            margin-bottom: -0.35rem;
-            padding: 0 4px;
+        .tl-month-hint {{
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: {PALETTE['teks_redup']};
         }}
-        .tl-month-tick {{
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-size: clamp(0.68rem, 1.05vw, 0.84rem);
-            color: #7A826E;
-            font-weight: 500;
-            line-height: 1.2;
-            user-select: none;
+        [data-testid="stMainBlockContainer"] .stButton button {{
+            border-radius: 8px !important;
+            padding: 0.45rem 0.35rem !important;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }}
-        .tl-month-tick:first-child {{
-            align-items: flex-start;
+        [data-testid="stMainBlockContainer"] .stButton button[kind="secondary"],
+        [data-testid="stMainBlockContainer"] .stButton button[data-testid="stBaseButton-secondary"] {{
+            background-color: {PALETTE['permukaan']} !important;
+            color: {PALETTE['teks']} !important;
+            border: 1px solid {PALETTE['garis_batas']} !important;
         }}
-        .tl-month-tick:last-child {{
-            align-items: flex-end;
+        [data-testid="stMainBlockContainer"] .stButton button[kind="secondary"]:hover,
+        [data-testid="stMainBlockContainer"] .stButton button[data-testid="stBaseButton-secondary"]:hover {{
+            background-color: #E3E8D5 !important;
+            border-color: {PALETTE['lumut']} !important;
         }}
-        .tl-month-tick.active {{
-            color: {PALETTE['lumut_tua']};
-            font-weight: 700;
+        [data-testid="stMainBlockContainer"] .stButton button[kind="primary"],
+        [data-testid="stMainBlockContainer"] .stButton button[data-testid="stBaseButton-primary"],
+        [data-testid="stMainBlockContainer"] .stButton button[kind="primary"] *,
+        [data-testid="stMainBlockContainer"] .stButton button[data-testid="stBaseButton-primary"] * {{
+            background-color: {PALETTE['lumut_tua']} !important;
+            color: #FFFFFF !important;
+            border-color: {PALETTE['lumut_tua']} !important;
         }}
-        .tl-month-tick-line {{
-            width: 2px;
-            height: 7px;
-            background-color: {PALETTE['garis_batas']};
-            margin-top: 4px;
-            border-radius: 1px;
-        }}
-        .tl-month-tick.active .tl-month-tick-line {{
-            background-color: {PALETTE['lumut_tua']};
-            height: 9px;
-        }}
-        [data-testid="stSliderTickBar"] {{
-            display: none !important;
+        [data-testid="stMainBlockContainer"] .stButton button[kind="primary"]:hover,
+        [data-testid="stMainBlockContainer"] .stButton button[data-testid="stBaseButton-primary"]:hover,
+        [data-testid="stMainBlockContainer"] .stButton button[kind="primary"]:hover *,
+        [data-testid="stMainBlockContainer"] .stButton button[data-testid="stBaseButton-primary"]:hover * {{
+            background-color: #3E4F1D !important;
+            border-color: #3E4F1D !important;
         }}
 
         /* Responsive adjustments for mobile */
@@ -583,39 +582,72 @@ def render_pola_musiman(df_wisman: pd.DataFrame) -> None:
 
     df_w = df_wisman.sort_values("bulan_ke").reset_index(drop=True)
     bulan_list = df_w["bulan"].tolist()
+    n_bulan = len(bulan_list)
 
-    cur_start, cur_end = st.session_state.get(
-        "rentang_bulan_wisman", (bulan_list[0], bulan_list[-1])
-    )
-    cur_idx_start = bulan_list.index(cur_start)
-    cur_idx_end = bulan_list.index(cur_end)
+    if "wisman_idx_start" not in st.session_state:
+        st.session_state.wisman_idx_start = 0
+    if "wisman_idx_end" not in st.session_state:
+        st.session_state.wisman_idx_end = n_bulan - 1
+    if "wisman_picking_end" not in st.session_state:
+        st.session_state.wisman_picking_end = False
 
-    ticks_html = "".join(
-        f"<div class='tl-month-tick {'active' if cur_idx_start <= i <= cur_idx_end else ''}'>"
-        f"<span>{b}</span><span class='tl-month-tick-line'></span></div>"
-        for i, b in enumerate(bulan_list)
-    )
-    range_label = cur_start if cur_start == cur_end else f"{cur_start} – {cur_end}"
-    st.markdown(
-        f"""
-        <div class="tl-month-header">
-            <span>Pilih rentang bulan (2026)</span>
-            <span class="tl-month-range-pill">{range_label}</span>
-        </div>
-        <div class="tl-month-ticks">{ticks_html}</div>
-        """,
-        unsafe_allow_html=True,
+    idx_start = max(0, min(st.session_state.wisman_idx_start, n_bulan - 1))
+    idx_end = max(idx_start, min(st.session_state.wisman_idx_end, n_bulan - 1))
+    start_bulan = bulan_list[idx_start]
+    end_bulan = bulan_list[idx_end]
+    range_label = start_bulan if start_bulan == end_bulan else f"{start_bulan} – {end_bulan}"
+    hint_text = (
+        "Klik bulan akhir untuk melengkapi rentang"
+        if st.session_state.wisman_picking_end
+        else "Klik bulan awal lalu bulan akhir untuk memilih rentang"
     )
 
-    start_bulan, end_bulan = st.select_slider(
-        "Pilih rentang bulan (2026)",
-        options=bulan_list,
-        value=(bulan_list[0], bulan_list[-1]),
-        key="rentang_bulan_wisman",
-        label_visibility="collapsed",
-    )
-    idx_start = bulan_list.index(start_bulan)
-    idx_end = bulan_list.index(end_bulan)
+    h_col, reset_col = st.columns([6, 1], vertical_alignment="center")
+    with h_col:
+        st.markdown(
+            f"""
+            <div class="tl-month-header">
+                <span>Pilih rentang bulan (2026)</span>
+                <span class="tl-month-range-pill">{range_label}</span>
+                <span class="tl-month-hint">{hint_text}</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with reset_col:
+        if st.button(
+            "Semua",
+            key="wisman_reset_bulan",
+            type="secondary",
+            width="stretch",
+            disabled=(idx_start == 0 and idx_end == n_bulan - 1 and not st.session_state.wisman_picking_end),
+        ):
+            st.session_state.wisman_idx_start = 0
+            st.session_state.wisman_idx_end = n_bulan - 1
+            st.session_state.wisman_picking_end = False
+            st.rerun()
+
+    month_cols = st.columns(n_bulan, gap="small")
+    for i, b in enumerate(bulan_list):
+        is_active = idx_start <= i <= idx_end
+        with month_cols[i]:
+            if st.button(
+                b,
+                key=f"wisman_bulan_{i}",
+                type="primary" if is_active else "secondary",
+                width="stretch",
+            ):
+                if not st.session_state.wisman_picking_end:
+                    st.session_state.wisman_idx_start = i
+                    st.session_state.wisman_idx_end = i
+                    st.session_state.wisman_picking_end = True
+                else:
+                    s = st.session_state.wisman_idx_start
+                    st.session_state.wisman_idx_start = min(s, i)
+                    st.session_state.wisman_idx_end = max(s, i)
+                    st.session_state.wisman_picking_end = False
+                st.rerun()
+
     df_slice = df_w.iloc[idx_start : idx_end + 1].copy()
 
     # Handle missing months safely
