@@ -198,6 +198,67 @@ def inject_css() -> None:
             margin-bottom: 0.5rem;
         }}
 
+        /* Custom month tick bar above range slider */
+        .tl-month-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: {PALETTE['teks']};
+        }}
+        .tl-month-range-pill {{
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: {PALETTE['lumut_tua']};
+            background-color: #E3E8D5;
+            padding: 0.18rem 0.65rem;
+            border-radius: 999px;
+        }}
+        .tl-month-ticks {{
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            margin-bottom: -0.35rem;
+            padding: 0 4px;
+        }}
+        .tl-month-tick {{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: clamp(0.68rem, 1.05vw, 0.84rem);
+            color: #7A826E;
+            font-weight: 500;
+            line-height: 1.2;
+            user-select: none;
+        }}
+        .tl-month-tick:first-child {{
+            align-items: flex-start;
+        }}
+        .tl-month-tick:last-child {{
+            align-items: flex-end;
+        }}
+        .tl-month-tick.active {{
+            color: {PALETTE['lumut_tua']};
+            font-weight: 700;
+        }}
+        .tl-month-tick-line {{
+            width: 2px;
+            height: 7px;
+            background-color: {PALETTE['garis_batas']};
+            margin-top: 4px;
+            border-radius: 1px;
+        }}
+        .tl-month-tick.active .tl-month-tick-line {{
+            background-color: {PALETTE['lumut_tua']};
+            height: 9px;
+        }}
+        [data-testid="stSliderTickBar"] {{
+            display: none !important;
+        }}
+
         /* Responsive adjustments for mobile */
         @media (max-width: 768px) {{
             .block-container {{
@@ -523,10 +584,35 @@ def render_pola_musiman(df_wisman: pd.DataFrame) -> None:
     df_w = df_wisman.sort_values("bulan_ke").reset_index(drop=True)
     bulan_list = df_w["bulan"].tolist()
 
+    cur_start, cur_end = st.session_state.get(
+        "rentang_bulan_wisman", (bulan_list[0], bulan_list[-1])
+    )
+    cur_idx_start = bulan_list.index(cur_start)
+    cur_idx_end = bulan_list.index(cur_end)
+
+    ticks_html = "".join(
+        f"<div class='tl-month-tick {'active' if cur_idx_start <= i <= cur_idx_end else ''}'>"
+        f"<span>{b}</span><span class='tl-month-tick-line'></span></div>"
+        for i, b in enumerate(bulan_list)
+    )
+    range_label = cur_start if cur_start == cur_end else f"{cur_start} – {cur_end}"
+    st.markdown(
+        f"""
+        <div class="tl-month-header">
+            <span>Pilih rentang bulan (2026)</span>
+            <span class="tl-month-range-pill">{range_label}</span>
+        </div>
+        <div class="tl-month-ticks">{ticks_html}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     start_bulan, end_bulan = st.select_slider(
         "Pilih rentang bulan (2026)",
         options=bulan_list,
         value=(bulan_list[0], bulan_list[-1]),
+        key="rentang_bulan_wisman",
+        label_visibility="collapsed",
     )
     idx_start = bulan_list.index(start_bulan)
     idx_end = bulan_list.index(end_bulan)
