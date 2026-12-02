@@ -56,17 +56,39 @@ def inject_css() -> None:
         [data-testid="stSidebar"] * {{
             color: {PALETTE['latar']} !important;
         }}
-        [data-testid="stSidebar"] .stRadio > div {{
-            gap: 0.35rem;
+        [data-testid="stSidebar"] .stButton button {{
+            width: 100%;
+            justify-content: flex-start !important;
+            text-align: left !important;
+            padding: 0.55rem 0.85rem !important;
+            border-radius: 8px !important;
+            border: 1px solid transparent !important;
+            box-shadow: none !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }}
-        [data-testid="stSidebar"] .stRadio label {{
-            padding: 0.45rem 0.65rem;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            transition: background-color 0.15s ease;
+        [data-testid="stSidebar"] .stButton button[kind="secondary"],
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-secondary"] {{
+            background-color: transparent !important;
+            font-weight: 500 !important;
         }}
-        [data-testid="stSidebar"] .stRadio label:hover {{
-            background-color: rgba(241, 243, 234, 0.12);
+        [data-testid="stSidebar"] .stButton button[kind="secondary"]:hover,
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-secondary"]:hover {{
+            background-color: rgba(241, 243, 234, 0.14) !important;
+        }}
+        [data-testid="stSidebar"] .stButton button[kind="primary"],
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"] {{
+            background-color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }}
+        [data-testid="stSidebar"] .stButton button[kind="primary"] *,
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"] *,
+        [data-testid="stSidebar"] .stButton button[kind="primary"],
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"] {{
+            color: {PALETTE['lumut_tua']} !important;
+        }}
+        [data-testid="stSidebar"] .stButton button[kind="primary"]:hover,
+        [data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"]:hover {{
+            background-color: #FFFFFF !important;
         }}
 
         /* Headings */
@@ -795,6 +817,17 @@ def main() -> None:
     df_sumber = load_sumber()
     df_summary = prepare_wisnus_summary(df_wisnus)
 
+    pages = [
+        "Ringkasan",
+        "Pemerataan antar kabupaten",
+        "Pola musiman",
+        "Tren tahunan",
+        "Insight dan rekomendasi",
+        "Tentang data",
+    ]
+    if "halaman" not in st.session_state:
+        st.session_state.halaman = pages[0]
+
     with st.sidebar:
         st.markdown("## TobaLens")
         st.markdown(
@@ -803,25 +836,18 @@ def main() -> None:
             unsafe_allow_html=True,
         )
         st.markdown("---")
-        halaman = st.radio(
-            "Navigasi halaman",
-            [
-                "Ringkasan",
-                "Pemerataan antar kabupaten",
-                "Pola musiman",
-                "Tren tahunan",
-                "Insight dan rekomendasi",
-                "Tentang data",
-            ],
-            label_visibility="collapsed",
-        )
-        st.markdown("---")
-        st.markdown(
-            "<p style='font-size:0.78rem; opacity:0.85;'>"
-            "Sumber dataset: <code>data/TobaLens_Dataset.xlsx</code><br>"
-            "Festival & Expo Sains Data Nasional 2026</p>",
-            unsafe_allow_html=True,
-        )
+        for page in pages:
+            is_active = st.session_state.halaman == page
+            if st.button(
+                page,
+                key=f"nav_{page}",
+                type="primary" if is_active else "secondary",
+                width="stretch",
+            ):
+                if not is_active:
+                    st.session_state.halaman = page
+                    st.rerun()
+        halaman = st.session_state.halaman
 
     if halaman == "Ringkasan":
         render_ringkasan(df_summary, df_wisnus)
