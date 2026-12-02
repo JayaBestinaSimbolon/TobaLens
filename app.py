@@ -49,14 +49,18 @@ def inject_css() -> None:
         }}
 
         /* Top alignment for main content & sidebar */
+        [data-testid="stHeader"] {{
+            background: transparent !important;
+        }}
         [data-testid="stMainBlockContainer"],
         .block-container {{
-            padding-top: 1.5rem !important;
+            padding-top: 2.5rem !important;
         }}
         [data-testid="stMainBlockContainer"] h1,
         .block-container h1 {{
             margin-top: 0 !important;
-            padding-top: 0 !important;
+            padding-top: 0.25rem !important;
+            line-height: 1.25 !important;
         }}
 
         /* Sidebar lumut tua */
@@ -72,7 +76,7 @@ def inject_css() -> None:
             margin-bottom: 0 !important;
         }}
         [data-testid="stSidebarUserContent"] {{
-            padding-top: 0.25rem !important;
+            padding-top: 1.25rem !important;
         }}
         [data-testid="stSidebar"] h2 {{
             margin-top: 0 !important;
